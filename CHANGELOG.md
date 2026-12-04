@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.2
+
+- Download public GitHub release assets without credentials or extra launch configuration. Keep SHA-256 and mod compatibility verification.
+
 ## 0.5.1
 
 - Display the mod as CardboardGapsFix while retaining the existing Fabric mod ID and update asset naming convention.

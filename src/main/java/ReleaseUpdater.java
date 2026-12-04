@@ -23,9 +23,10 @@ import net.fabricmc.loader.api.metadata.version.VersionPredicate;
 
 final class ReleaseUpdater {
     static final String MOD_ID = "cardboard_compat_patches";
-    private static final String API = "https://api.github.com/repos/TrissTheBoss/CardboardGapsFix";
+    private static final String REPO = "TrissTheBoss/CardboardGapsFix";
+    private static final String API = "https://api.github.com/repos/" + REPO;
     private static final int MAX_JAR = 8 * 1024 * 1024;
-    private final String token = System.getenv("CGF_GITHUB_TOKEN");
+
     final Version current = FabricLoader.getInstance().getModContainer(MOD_ID).orElseThrow().getMetadata().getVersion();
     private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8)).build();
     private final java.util.concurrent.Executor executor = Executors.newSingleThreadExecutor(task -> {
@@ -36,7 +37,7 @@ final class ReleaseUpdater {
     private CompletableFuture<Release> cached;
     private long checkedAt;
 
-    record Release(Version version, long assetId, String digest) {}
+    record Release(Version version, URI downloadUrl, String digest) {}
 
     synchronized CompletableFuture<Release> check(boolean refresh) {
         long now = System.nanoTime();
@@ -71,7 +72,7 @@ final class ReleaseUpdater {
         }
         var version = Version.parse(tag.replaceFirst("^v", ""));
         if (version.compareTo(current) <= 0) {
-            return new Release(version, 0, "");
+            return new Release(version, null, "");
         }
         String name = "cardboard-compat-patches-" + version.getFriendlyString() + ".jar";
         for (var entry : release.getAsJsonArray("assets")) {
@@ -81,7 +82,8 @@ final class ReleaseUpdater {
                 if (digest == null || digest.isJsonNull() || !digest.getAsString().matches("sha256:[a-f0-9]{64}")) {
                     throw new IOException("Release asset is missing a GitHub SHA-256 digest");
                 }
-                return new Release(version, asset.get("id").getAsLong(), digest.getAsString());
+                var url = URI.create("https://github.com/" + REPO + "/releases/download/" + tag + "/" + name);
+                                return new Release(version, url, digest.getAsString());
             }
         }
         throw new IOException("Latest release is missing " + name);
@@ -98,7 +100,7 @@ final class ReleaseUpdater {
         if (!installed.getParent().equals(mods) || !installed.getFileName().toString().endsWith(".jar")) {
             throw new IOException("Updater requires a standalone JAR in mods/");
         }
-        byte[] bytes = read(URI.create(API + "/releases/assets/" + release.assetId()), "application/octet-stream", MAX_JAR);
+        byte[] bytes = read(release.downloadUrl(), "application/octet-stream", MAX_JAR);
         String digest = "sha256:" + HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
         if (!release.digest().equals(digest)) {
             throw new IOException("Downloaded asset did not match its GitHub SHA-256 digest");
@@ -142,15 +144,12 @@ final class ReleaseUpdater {
         for (int redirects = 0; redirects < 4; redirects++) {
             String host = uri.getHost();
             if (!"https".equals(uri.getScheme()) || host == null || uri.getUserInfo() != null
-                    || !(host.equals("api.github.com") || host.endsWith(".githubusercontent.com"))) {
+                    || !(host.equals("api.github.com") || host.equals("github.com") || host.endsWith(".githubusercontent.com"))) {
                 throw new IOException("Unexpected GitHub download redirect");
             }
             var request = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(25))
                     .header("Accept", accept).header("User-Agent", "CardboardGapsFix");
-            // Signed asset redirects must never receive the API credential.
-            if (redirects == 0 && token != null && !token.isBlank()) {
-                request.header("Authorization", "Bearer " + token.strip());
-            }
+
             var response = client.send(request.build(), ignored -> new LimitedBody(limit));
             int status = response.statusCode();
             if (status >= 300 && status < 400) {
@@ -158,7 +157,7 @@ final class ReleaseUpdater {
             } else if (status == 200) {
                 return response.body();
             } else {
-                throw new IOException("GitHub returned HTTP " + status + ". Check release availability and CGF_GITHUB_TOKEN access.");
+                throw new IOException("GitHub returned HTTP " + status + ". Check public release availability or try again later.");
             }
         }
         throw new IOException("Too many GitHub download redirects");

@@ -1,0 +1,5 @@
+name: CardboardCompatProbe
+version: '1.0'
+main: compat.probe.CompatProbe
+api-version: '26.3'
+softdepend: [Slimefun]

@@ -1,0 +1,7 @@
+/build/
+/.idea/
+/.vscode/
+/Test Server/
+*.class
+*.jar
+*.log

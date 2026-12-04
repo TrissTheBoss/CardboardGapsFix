@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8.7",
+  "package": "compat.cardboard.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "priority": 900,
+  "mixins": ["BlockItemMixin", "BlockPlaceEventMixin", "SpellParticleMixin", "FireworkMixin", "FireworkMetaInvoker", "WorldTimeMixin"],
+  "injectors": {"defaultRequire": 1}
+}

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.3
+
+- Apply verified staged updates on a normal server shutdown without a custom launcher. On Windows, a helper waits for Java to release the loaded JAR before replacing it.
+- Retain the previous JAR as a backup.
+
 ## 0.5.2
 
 - Download public GitHub release assets without credentials or extra launch configuration. Keep SHA-256 and mod compatibility verification.

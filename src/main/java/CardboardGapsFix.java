@@ -31,6 +31,7 @@ public final class CardboardGapsFix implements DedicatedServerModInitializer {
                 return null;
             });
         });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> updater.applyOnStop());
         CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) ->
                 dispatcher.register(Commands.literal("cgf").then(Commands.literal("update")
                         .requires(CardboardGapsFix::canUpdate)
@@ -68,8 +69,7 @@ public final class CardboardGapsFix implements DedicatedServerModInitializer {
                 return java.util.concurrent.CompletableFuture.completedFuture("Already up to date.");
             }
             return updater.stage(release).thenApply(path -> "Staged " + release.version().getFriendlyString()
-                    + ". Stop the server and use the update-aware launcher, or replace the active JAR with "
-                    + path.getFileName() + " while stopped.");
+                    + ". Stop the server normally. Once the shutdown log or logs/cgf-update.log confirms installation, start it again.");
         }).whenComplete((message, error) -> {
             updating.set(false);
             source.getServer().execute(() -> {

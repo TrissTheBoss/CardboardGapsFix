@@ -11,9 +11,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.security.MessageDigest;
+import java.nio.file.FileSystemException;
 import java.time.Duration;
-import java.util.HexFormat;
+
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executors;
 import java.util.zip.ZipInputStream;
@@ -36,6 +36,10 @@ final class ReleaseUpdater {
     });
     private CompletableFuture<Release> cached;
     private long checkedAt;
+    private StagedUpdate staged;
+    private boolean stopping;
+
+    private record StagedUpdate(Path installed, Path pending, String digest) {}
 
     record Release(Version version, URI downloadUrl, String digest) {}
 
@@ -83,7 +87,7 @@ final class ReleaseUpdater {
                     throw new IOException("Release asset is missing a GitHub SHA-256 digest");
                 }
                 var url = URI.create("https://github.com/" + REPO + "/releases/download/" + tag + "/" + name);
-                                return new Release(version, url, digest.getAsString());
+                return new Release(version, url, digest.getAsString());
             }
         }
         throw new IOException("Latest release is missing " + name);
@@ -101,7 +105,7 @@ final class ReleaseUpdater {
             throw new IOException("Updater requires a standalone JAR in mods/");
         }
         byte[] bytes = read(release.downloadUrl(), "application/octet-stream", MAX_JAR);
-        String digest = "sha256:" + HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+        String digest = ShutdownInstaller.sha256(bytes);
         if (!release.digest().equals(digest)) {
             throw new IOException("Downloaded asset did not match its GitHub SHA-256 digest");
         }
@@ -134,9 +138,61 @@ final class ReleaseUpdater {
         Path temp = Files.createTempFile(mods, "cgf-download-", ".tmp");
         try {
             Files.write(temp, bytes);
-            return Files.move(temp, pending, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            synchronized (this) {
+                if (stopping) throw new IOException("Server stopped before the update could be staged");
+                Files.move(temp, pending, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+                staged = new StagedUpdate(installed, pending, digest);
+                return pending;
+            }
         } finally {
             Files.deleteIfExists(temp);
+        }
+    }
+
+    synchronized void applyOnStop() {
+        stopping = true;
+        if (staged == null) return;
+        var log = System.getLogger("CardboardGapsFix");
+        var installed = staged.installed();
+        try {
+            ShutdownInstaller.verify(staged.pending(), staged.digest());
+            var backup = installed.resolveSibling(installed.getFileName() + ".bak");
+            Files.copy(installed, backup, StandardCopyOption.REPLACE_EXISTING);
+            try {
+                ShutdownInstaller.install(installed, staged.pending());
+                log.log(System.Logger.Level.INFO, "Installed staged update for next startup.");
+            } catch (FileSystemException locked) {
+                if (!System.getProperty("os.name").startsWith("Windows")) throw locked;
+                launchInstaller(ShutdownInstaller.sha256(Files.readAllBytes(backup)));
+                log.log(System.Logger.Level.INFO, "Windows updater will install after Java exits. "
+                        + "Check logs/cgf-update.log before restarting.");
+            }
+        } catch (Exception e) {
+            log.log(System.Logger.Level.ERROR, "Could not install staged update; the active JAR was not replaced. "
+                    + "See " + staged.pending().getFileName(), e);
+        }
+    }
+
+    private void launchInstaller(String installedDigest) throws IOException {
+        var root = Files.createTempDirectory("cgf-installer-");
+        var relativeClass = "compat/cardboard/ShutdownInstaller.class";
+        var target = root.resolve(relativeClass);
+        var logs = Files.createDirectories(FabricLoader.getInstance().getGameDir().resolve("logs"));
+        var java = Path.of(System.getProperty("java.home"), "bin", "java.exe");
+        try (var input = ReleaseUpdater.class.getResourceAsStream("/" + relativeClass)) {
+            if (input == null) throw new IOException("Missing shutdown installer class");
+            Files.createDirectories(target.getParent());
+            Files.copy(input, target);
+            new ProcessBuilder(java.toString(), "-cp", root.toString(), "compat.cardboard.ShutdownInstaller",
+                    root.toString(), Long.toString(ProcessHandle.current().pid()), staged.installed().toString(),
+                    staged.pending().toString(), installedDigest, staged.digest())
+                    .redirectErrorStream(true).redirectOutput(logs.resolve("cgf-update.log").toFile()).start();
+        } catch (IOException e) {
+            Files.deleteIfExists(target);
+            Files.deleteIfExists(target.getParent());
+            Files.deleteIfExists(root.resolve("compat"));
+            Files.deleteIfExists(root);
+            throw e;
         }
     }
 

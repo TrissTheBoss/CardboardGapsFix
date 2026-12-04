@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.1
+
+- Display the mod as CardboardGapsFix while retaining the existing Fabric mod ID and update asset naming convention.
+
 ## 0.5.0
 
 - Add `/cgf update` with the `cgf.admin` permission and join notices for newer stable GitHub releases.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.4
+
+- Publish a follow-up release to verify the launcher-independent upgrade from 0.5.3. No gameplay changes.
+
 ## 0.5.3
 
 - Apply verified staged updates on a normal server shutdown without a custom launcher. On Windows, a helper waits for Java to release the loaded JAR before replacing it.

@@ -212,6 +212,9 @@ final class ReleaseUpdater {
                 uri = uri.resolve(response.headers().firstValue("location").orElseThrow());
             } else if (status == 200) {
                 return response.body();
+            } else if (status == 429 || (status == 403 && response.headers()
+                    .firstValue("x-ratelimit-remaining").filter("0"::equals).isPresent())) {
+                throw new IOException("GitHub rate-limited this server. Try the update check again later.");
             } else {
                 throw new IOException("GitHub returned HTTP " + status + ". Check public release availability or try again later.");
             }

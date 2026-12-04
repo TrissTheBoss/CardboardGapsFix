@@ -15,7 +15,8 @@ import org.bukkit.permissions.PermissionDefault;
 import org.cardboardpowered.bridge.commands.CommandSourceStackBridge;
 
 public final class CardboardGapsFix implements DedicatedServerModInitializer {
-    private static final String ADMIN = "cgf.admin";
+    private static final String ADMIN = "cgf";
+        private static final String LEGACY_ADMIN = "cgf.admin";
     private final ReleaseUpdater updater = new ReleaseUpdater();
     private final AtomicBoolean updating = new AtomicBoolean();
 
@@ -44,7 +45,7 @@ public final class CardboardGapsFix implements DedicatedServerModInitializer {
                     server.execute(() -> {
                         if (server.getPlayerList().getPlayer(id) != connection) return;
                         var player = Bukkit.getPlayer(id);
-                        String hint = player != null && player.hasPermission(ADMIN) ? " Run /cgf update." : "";
+                        String hint = player != null && hasUpdatePermission(player) ? " Run /cgf update." : "";
                         connection.sendSystemMessage(Component.literal("[CGF] Update available: "
                                 + release.version().getFriendlyString() + "." + hint));
                     });
@@ -55,7 +56,12 @@ public final class CardboardGapsFix implements DedicatedServerModInitializer {
 
     private static boolean canUpdate(CommandSourceStack source) {
         var sender = ((CommandSourceStackBridge) (Object) source).getBukkitSender();
-        return sender != null && sender.hasPermission(ADMIN);
+        return sender != null && hasUpdatePermission(sender);
+            }
+
+            private static boolean hasUpdatePermission(org.bukkit.command.CommandSender sender) {
+                return sender.isPermissionSet(ADMIN) ? sender.hasPermission(ADMIN)
+                        : sender.hasPermission(ADMIN) || sender.hasPermission(LEGACY_ADMIN);
     }
 
     private int update(CommandSourceStack source) {
@@ -66,7 +72,9 @@ public final class CardboardGapsFix implements DedicatedServerModInitializer {
         reply(source, "Checking GitHub for a release...");
         updater.check(true).thenCompose(release -> {
             if (release.version().compareTo(updater.current) <= 0) {
-                return java.util.concurrent.CompletableFuture.completedFuture("Already up to date.");
+                return java.util.concurrent.CompletableFuture.completedFuture("No newer release. Running "
+                                        + updater.current.getFriendlyString() + "; latest release is "
+                                        + release.version().getFriendlyString() + ".");
             }
             return updater.stage(release).thenApply(path -> "Staged " + release.version().getFriendlyString()
                     + ". Stop the server normally. Once the shutdown log or logs/cgf-update.log confirms installation, start it again.");

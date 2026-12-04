@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.5
+
+- Use `cgf` for update permission and continue accepting older `cgf.admin` grants.
+- Show the running and latest release versions when no update is available, and identify GitHub rate-limit errors.
+
 ## 0.5.4
 
 - Publish a follow-up release to verify the launcher-independent upgrade from 0.5.3. No gameplay changes.

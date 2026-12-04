@@ -13,14 +13,22 @@ public final class PlacementDispatch implements AutoCloseable {
     private final PlacementDispatch parent = ACTIVE.get();
     private final LevelBridge level;
     private final Player player;
+    private final BlockPos clicked;
     private BlockPos dispatchedPos;
     private CapturedBlockState dispatchedSnapshot;
     private boolean observed;
 
-    public PlacementDispatch(LevelBridge level, Player player) {
+    public PlacementDispatch(LevelBridge level, Player player, BlockPos clicked) {
         this.level = level;
         this.player = player;
+        this.clicked = clicked.immutable();
         ACTIVE.set(this);
+    }
+
+    public static BlockPos clickedBlock(ServerLevel level, Player player, BlockPos original) {
+        var active = ACTIVE.get();
+        return active != null && active.level == (Object) level && active.player == player
+                ? active.clicked : original;
     }
 
     public static void beforeDispatch(ServerLevel level, Player player, BlockPos pos) {

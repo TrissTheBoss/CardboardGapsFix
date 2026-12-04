@@ -16,6 +16,12 @@ import org.bukkit.plugin.java.JavaPlugin;
 public final class CompatProbe extends JavaPlugin {
     @Override
     public void onEnable() {
+        try {
+            Class.forName("org.bukkit.craftbukkit.event.CraftEventFactory", false,
+                    CraftParticle.class.getClassLoader());
+        } catch (ClassNotFoundException e) {
+            throw new IllegalStateException("Missing placement event factory", e);
+        }
         checkSpell(Particle.EFFECT, ParticleTypes.EFFECT);
         checkSpell(Particle.INSTANT_EFFECT, ParticleTypes.INSTANT_EFFECT);
         var world = getServer().getWorlds().getFirst();

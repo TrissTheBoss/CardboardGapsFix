@@ -1,15 +1,17 @@
 {
   "schemaVersion": 1,
   "id": "cardboard_compat_patches",
-  "version": "0.3.0",
+  "version": "0.5.0",
   "name": "Cardboard Compatibility Patches",
   "description": "Targeted Bukkit compatibility fixes for Cardboard on Fabric.",
   "environment": "server",
+  "entrypoints": {"server": ["compat.cardboard.CardboardGapsFix"]},
   "mixins": ["cardboard-compat.mixins.json"],
   "depends": {
     "minecraft": "=26.3",
     "java": ">=25",
     "fabricloader": ">=0.20.1",
+    "fabric-api": ">=0.166.2",
     "cardboard": "=26.3.0",
     "mixinextras": ">=0.5.5"
   }

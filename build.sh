@@ -11,6 +11,13 @@ classpath="$server/versions/26.3/server-26.3.jar"
 for jar in "$server/mods/Cardboard-26.3.0.jar" \
     "$server"/lib/*.jar \
     "$server"/.fabric/processedMods/mixinextras-*.jar \
+    "$server"/.fabric/processedMods/fabric-api-base-*.jar \
+    "$server"/.fabric/processedMods/fabric-command-api-v2-*.jar \
+    "$server"/.fabric/processedMods/fabric-lifecycle-events-v1-*.jar \
+    "$server"/.fabric/processedMods/fabric-networking-api-v1-*.jar \
+    "$server"/libraries/net/fabricmc/fabric-loader/*/*.jar \
+    "$server"/libraries/com/google/code/gson/gson/*/*.jar \
+    "$server"/libraries/com/mojang/brigadier/*/*.jar \
     "$server"/libraries/net/fabricmc/sponge-mixin/*/*.jar \
     "$server"/libraries/org/jspecify/jspecify/*/*.jar \
     "$server"/libraries/com/mojang/datafixerupper/*/*.jar \
@@ -37,7 +44,7 @@ classpath="$classpath$sep$annotations"
 classes=$(mktemp -d build/classes.XXXXXX)
 trap 'rm -rf "$classes"' EXIT
 javac --release 25 -proc:none -cp "$classpath" -d "$classes" src/main/java/*.java
-jar --create --file build/cardboard-compat-patches-0.3.0.jar \
+jar --create --file build/cardboard-compat-patches-0.5.0.jar \
     -C "$classes" . -C src/main/resources .
 
 if [ "${BUILD_PROBE:-0}" = 1 ]; then

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0
+
+- Add `/cgf update` with the `cgf.admin` permission and join notices for newer stable GitHub releases.
+- Support private release downloads with a server-side read-only GitHub token. Validate downloads and stage them for the next launch instead of replacing a running mod.
+
+## 0.4.0
+
+- Scope Cardboard's captured block states to each item use so a failed placement cannot leave snapshots for the next placement.
+- Exclude Bukkit placement listeners' own world writes from the placement capture and report the actual clicked block as `getBlockAgainst()` for ordinary block-item placement.
+
 ## 0.3.0
 
 - Use the default world clock for Bukkit's relative `World.getTime()` instead of elapsed game ticks. This fixes the daylight check used by Slimefun's solar generators without altering the clock or generation rules.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.7
+
+- Install updates under the new release's versioned JAR filename. Move the old JAR to a non-loadable backup and restore it if promoting the staged download fails.
+
 ## 0.5.6
 
 - Version-only test release for verifying updates from 0.5.5.

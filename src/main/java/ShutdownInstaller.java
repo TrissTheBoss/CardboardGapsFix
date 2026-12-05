@@ -17,15 +17,16 @@ public final class ShutdownInstaller {
         var root = Path.of(args[0]);
         var installed = Path.of(args[2]);
         var pending = Path.of(args[3]);
+        var destination = Path.of(args[4]);
         try {
             var parent = ProcessHandle.of(Long.parseLong(args[1]));
             if (parent.isPresent()) parent.get().onExit().get(2, TimeUnit.MINUTES);
-            verify(installed, args[4]);
-            verify(pending, args[5]);
+            verify(installed, args[5]);
+            verify(pending, args[6]);
             for (int attempt = 0; ; attempt++) {
                 try {
-                    install(installed, pending);
-                    System.out.println("[CGF] Installed staged update for next startup.");
+                    install(installed, pending, destination);
+                    System.out.println("[CGF] Installed staged update: " + destination.getFileName());
                     break;
                 } catch (FileSystemException e) {
                     if (attempt >= 19) throw e;
@@ -40,8 +41,23 @@ public final class ShutdownInstaller {
         }
     }
 
-    static void install(Path installed, Path pending) throws IOException {
-        Files.move(pending, installed, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+    static void install(Path installed, Path pending, Path destination) throws IOException {
+        if (Files.exists(destination, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException("Update destination already exists: " + destination.getFileName());
+        }
+        var backup = installed.resolveSibling(installed.getFileName() + ".bak");
+        Files.move(installed, backup, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+        try {
+            Files.move(pending, destination, StandardCopyOption.ATOMIC_MOVE);
+        } catch (IOException failure) {
+            try {
+                Files.move(backup, installed, StandardCopyOption.ATOMIC_MOVE);
+            } catch (IOException rollback) {
+                failure.addSuppressed(rollback);
+                throw new IOException("Update rollback failed; restore " + backup.getFileName(), failure);
+            }
+            throw failure;
+        }
     }
 
     static void verify(Path path, String digest) throws Exception {

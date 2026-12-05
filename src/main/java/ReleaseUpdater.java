@@ -11,7 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.nio.file.FileSystemException;
+
 import java.time.Duration;
 
 import java.util.concurrent.CompletableFuture;
@@ -39,7 +39,7 @@ final class ReleaseUpdater {
     private StagedUpdate staged;
     private boolean stopping;
 
-    private record StagedUpdate(Path installed, Path pending, String digest) {}
+    private record StagedUpdate(Path installed, Path pending, Path destination, String digest) {}
 
     record Release(Version version, URI downloadUrl, String digest) {}
 
@@ -78,7 +78,7 @@ final class ReleaseUpdater {
         if (version.compareTo(current) <= 0) {
             return new Release(version, null, "");
         }
-        String name = "cardboard-compat-patches-" + version.getFriendlyString() + ".jar";
+        String name = assetName(version);
         for (var entry : release.getAsJsonArray("assets")) {
             var asset = entry.getAsJsonObject();
             if (name.equals(asset.get("name").getAsString())) {
@@ -91,6 +91,10 @@ final class ReleaseUpdater {
             }
         }
         throw new IOException("Latest release is missing " + name);
+    }
+
+    private static String assetName(Version version) {
+        return "cardboard-compat-patches-" + version.getFriendlyString() + ".jar";
     }
 
     private Path download(Release release) throws Exception {
@@ -134,14 +138,18 @@ final class ReleaseUpdater {
                 }
             }
         }
-        Path pending = installed.resolveSibling(installed.getFileName() + ".pending");
+        Path destination = mods.resolve(assetName(release.version()));
+        if (Files.exists(destination, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException("Update destination already exists: " + destination.getFileName());
+        }
+        Path pending = destination.resolveSibling(destination.getFileName() + ".pending");
         Path temp = Files.createTempFile(mods, "cgf-download-", ".tmp");
         try {
             Files.write(temp, bytes);
             synchronized (this) {
                 if (stopping) throw new IOException("Server stopped before the update could be staged");
                 Files.move(temp, pending, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-                staged = new StagedUpdate(installed, pending, digest);
+                staged = new StagedUpdate(installed, pending, destination, digest);
                 return pending;
             }
         } finally {
@@ -156,19 +164,16 @@ final class ReleaseUpdater {
         var installed = staged.installed();
         try {
             ShutdownInstaller.verify(staged.pending(), staged.digest());
-            var backup = installed.resolveSibling(installed.getFileName() + ".bak");
-            Files.copy(installed, backup, StandardCopyOption.REPLACE_EXISTING);
-            try {
-                ShutdownInstaller.install(installed, staged.pending());
-                log.log(System.Logger.Level.INFO, "Installed staged update for next startup.");
-            } catch (FileSystemException locked) {
-                if (!System.getProperty("os.name").startsWith("Windows")) throw locked;
-                launchInstaller(ShutdownInstaller.sha256(Files.readAllBytes(backup)));
+            if (System.getProperty("os.name").startsWith("Windows")) {
+                launchInstaller(ShutdownInstaller.sha256(Files.readAllBytes(installed)));
                 log.log(System.Logger.Level.INFO, "Windows updater will install after Java exits. "
                         + "Check logs/cgf-update.log before restarting.");
+            } else {
+                ShutdownInstaller.install(installed, staged.pending(), staged.destination());
+                log.log(System.Logger.Level.INFO, "Installed staged update: " + staged.destination().getFileName());
             }
         } catch (Exception e) {
-            log.log(System.Logger.Level.ERROR, "Could not install staged update; the active JAR was not replaced. "
+            log.log(System.Logger.Level.ERROR, "Could not install staged update. "
                     + "See " + staged.pending().getFileName(), e);
         }
     }
@@ -185,7 +190,7 @@ final class ReleaseUpdater {
             Files.copy(input, target);
             new ProcessBuilder(java.toString(), "-cp", root.toString(), "compat.cardboard.ShutdownInstaller",
                     root.toString(), Long.toString(ProcessHandle.current().pid()), staged.installed().toString(),
-                    staged.pending().toString(), installedDigest, staged.digest())
+                    staged.pending().toString(), staged.destination().toString(), installedDigest, staged.digest())
                     .redirectErrorStream(true).redirectOutput(logs.resolve("cgf-update.log").toFile()).start();
         } catch (IOException e) {
             Files.deleteIfExists(target);

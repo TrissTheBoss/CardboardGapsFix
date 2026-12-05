@@ -4,6 +4,6 @@
   "package": "compat.cardboard.mixin",
   "compatibilityLevel": "JAVA_25",
   "priority": 900,
-  "mixins": ["BlockItemMixin", "BlockPlaceEventMixin", "SpellParticleMixin", "FireworkMixin", "FireworkMetaInvoker", "WorldTimeMixin", "ItemUseCaptureMixin"],
+  "mixins": ["BlockItemMixin", "BlockPlaceEventMixin", "PlacementSnapshotMixin", "SpellParticleMixin", "FireworkMixin", "FireworkMetaInvoker", "WorldTimeMixin", "ItemUseCaptureMixin"],
   "injectors": {"defaultRequire": 1}
 }

@@ -17,6 +17,8 @@ for jar in "$server/mods/Cardboard-26.3.0.jar" \
     "$server"/.fabric/processedMods/fabric-networking-api-v1-*.jar \
     "$server"/libraries/net/fabricmc/fabric-loader/*/*.jar \
     "$server"/libraries/com/google/code/gson/gson/*/*.jar \
+    "$server"/libraries/com/mojang/authlib/*/*.jar \
+    "$server"/libraries/io/netty/netty-*/*/*.jar \
     "$server"/libraries/com/mojang/brigadier/*/*.jar \
     "$server"/libraries/net/fabricmc/sponge-mixin/*/*.jar \
     "$server"/libraries/org/jspecify/jspecify/*/*.jar \
@@ -44,11 +46,11 @@ classpath="$classpath$sep$annotations"
 classes=$(mktemp -d build/classes.XXXXXX)
 trap 'rm -rf "$classes"' EXIT
 javac --release 25 -proc:none -cp "$classpath" -d "$classes" src/main/java/*.java
-jar --create --file build/cardboard-compat-patches-0.5.8.jar \
+jar --create --file build/cardboard-compat-patches-0.5.9.jar \
     -C "$classes" . -C src/main/resources .
 
 if [ "${BUILD_PROBE:-0}" = 1 ]; then
     mkdir "$classes/probe"
-    javac --release 25 -proc:none -cp "$server/lib/paper-api-26.3.build.249-stable.jar$sep$classpath" -d "$classes/probe" tests/CompatProbe.java
+    javac --release 25 -proc:none -cp "$server/lib/paper-api-26.3.build.249-stable.jar$sep$classpath" -d "$classes/probe" tests/*.java
     jar --create --file build/cardboard-compat-probe.jar -C "$classes/probe" . -C tests plugin.yml
 fi

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.9
+
+- Dispatch one Bukkit event per native block-item placement, including a multi-block event when needed. Use the actual clicked block and placement hand, and restore pre-placement snapshots on denial before consuming the item.
+- Add a placement regression probe and document CGF as a general Cardboard compatibility mod.
+
 ## 0.5.8
 
 - Version-only test release for verifying the JAR filename change when updating from 0.5.7.

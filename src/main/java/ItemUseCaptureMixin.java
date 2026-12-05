@@ -21,7 +21,7 @@ abstract class ItemUseCaptureMixin {
         var captured = level.getCapturedBlockStates_BF();
         boolean wasCapturing = level.isCaptureBlockStates_BF();
         // A placement listener can re-enter while capture is temporarily paused.
-                var parent = captured.isEmpty() ? null : new HashMap<>(captured);
+        var parent = captured.isEmpty() ? null : new HashMap<>(captured);
         captured.clear();
         try {
             return original.call(context);

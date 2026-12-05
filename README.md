@@ -11,7 +11,7 @@ CardboardGapsFix (CGF) is a server-side Fabric companion mod that fixes specific
 
 Stop the server, download the JAR from [GitHub Releases](https://github.com/TrissTheBoss/CardboardGapsFix/releases/latest), and put it in `mods/` next to Cardboard and Fabric API. Remove any older active CGF JAR; keep only one. Start the server normally. Bukkit plugins still belong in `plugins/`.
 
-CGF targets this specific Cardboard build because it hooks implementation details. It is not a replacement for Cardboard or a guarantee of Paper parity. Test your plugin and mod combination on a copy of your world.
+CGF targets this specific Cardboard build because it hooks implementation details. Production fixes live at the native Minecraft/Cardboard boundary: they expose Bukkit/Paper behavior and let installed plugins decide policy. The mod does not query any third-party plugin's configuration, flags, or permissions. It is not a replacement for Cardboard or a guarantee of Paper parity. Test your plugin and mod combination on a copy of your world.
 
 ## What it fixes
 
@@ -53,7 +53,9 @@ To roll back, stop the server, move the current JAR out of `mods/`, and rename t
 
 Start a matching Fabric/Cardboard server once and stop it so the build libraries are available. With JDK 25 on `PATH`, run `sh build.sh /path/to/server` (Git Bash on Windows). The path can be omitted for a sibling directory named `Test Server`. The script downloads compile-only JetBrains annotations on first use and writes the mod JAR to `build/`.
 
-Run `BUILD_PROBE=1 sh build.sh /path/to/server` to build the optional Bukkit probe in `build/cardboard-compat-probe.jar`. Install it in `plugins/` **only on a disposable server**: it changes blocks and temporarily changes world time. It checks adjacent head placement with both hands, cancelled placement, listener changes, multi-block rollback, spell particles, fireworks, the world clock, and global-vs-async thread identity. With Slimefun enabled and clear skies, it also checks basic solar output. The probe build uses the WorldEdit and WorldGuard plugin JARs in the build server's `plugins/` directory. When WorldGuard is enabled on the disposable server, the probe also checks native WorldGuard DENY/ALLOW controls listed in the flag matrix. Disable competing fire spread protection on that disposable server before running. Look for `PASS:` lines and remove the probe afterward.
+Run `BUILD_PROBE=1 sh build.sh /path/to/server` to build the optional Bukkit probe in `build/cardboard-compat-probe.jar`. Install it in `plugins/` **only on a disposable server**: it changes blocks and temporarily changes world time. It checks adjacent head placement with both hands, cancelled placement, listener changes, multi-block rollback, spell particles, fireworks, the world clock, and global-vs-async thread identity. With Slimefun enabled and clear skies, it also checks basic solar output. The core mod and this probe build do not require any Bukkit plugin JAR on the compile classpath. Look for `PASS:` lines and remove the probe afterward.
+
+For the separate WorldGuard consumer regression suite, run `BUILD_WORLDGUARD_PROBE=1 sh build.sh /path/to/server` with WorldEdit and WorldGuard in that server's `plugins/`. Install `build/cardboard-worldguard-probe.jar` only on a disposable server. It verifies the native DENY/ALLOW cases listed in the flag matrix. Disable competing protections such as global fire-spread prevention for the ALLOW controls. Neither probe ships with the mod.
 
 For in-game validation, reproduce the issue with the exact plugin and item. Check that the existing support and new placement both remain, item count drops by one on success, and denied placement consumes nothing. When reporting an issue, include exact Minecraft, Cardboard, CGF, and plugin versions, reproduction steps, and the relevant log excerpt.
 

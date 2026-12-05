@@ -1,0 +1,6 @@
+name: CardboardWorldGuardProbe
+version: '1.0'
+main: compat.probe.WorldGuardCompatProbe
+api-version: '26.3'
+depend: [WorldEdit, WorldGuard]
+softdepend: [CardboardCompatProbe]

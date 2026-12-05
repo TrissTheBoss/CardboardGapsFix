@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.8
+
+- Preserve native fall-damage and food-regeneration causes on Cardboard's existing Bukkit events.
+- Share a cause-preserving player teleport bridge for pearl landings and chorus fruit.
+- Emit cancellable entity block-change events before Enderman pickup/placement, Ravager crop and leaf destruction, and Wither collision clearing.
+- Separate the generic Bukkit probe from the optional WorldGuard consumer regression suite.
+
 ## 0.6.7
 
 - Bridge native farmland trample and drying, initial dripleaf tilt, coral block and plant fade, and grass/mycelium spread to Bukkit protection events.

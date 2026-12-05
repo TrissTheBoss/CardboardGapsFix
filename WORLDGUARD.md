@@ -14,13 +14,15 @@ Test on a disposable server: use a non-op with no `worldguard.region.bypass.<wor
 | `sleep`, `lighter` | Partial: bed enter missing; lighter uses interaction | Enter a bed at night; light a block |
 | `ride`, `vehicle-destroy` | Verified: native boat and minecart mounting and survival/creative melee destruction obey DENY/ALLOW. | Test other mounts and damage sources separately. |
 | `entity-painting-destroy`, `entity-item-frame-destroy` | Partial: hanging damage/break producers not located | Test mob/projectile damage, explosion and support loss separately. |
-| `damage-animals`, `pvp`, `mob-damage`, `invincible`, `fall-damage`, `firework-damage` | Partial: damage listener exists but damage cause/source mapping incomplete | Test melee, projectile, firework, fall and environmental damage separately; compare health |
+| `fall-damage` | Verified: native fall damage emits Bukkit `FALL` and obeys DENY/ALLOW. | Compare final health. |
+| `damage-animals`, `pvp`, `mob-damage`, `invincible`, `firework-damage` | Partial: damage listener exists but damage cause/source mapping incomplete | Test melee, projectile, firework, fall and environmental damage separately; compare health |
 | `potion-splash` | Verified: a native Slowness splash obeys DENY/ALLOW. Lingering impact and cloud application still lack verified bridges. | Compare actual status effects; particles alone are not a failure. |
 | `item-pickup`, `item-drop`, `exp-drops` | Partial: item hooks present; mining XP producer not located | Drop and pick up items; mine XP ore, kill mobs, and throw XP bottle separately |
 | `tnt` | Verified: TNT block damage denied/allowed; a separate Bukkit listener verified that cancelling the new pre-detonation `ExplosionPrimeEvent` prevents the blast. | Non-op main-hand flint-and-steel ignition also passed DENY/ALLOW. Redstone/chain ignition, minecart TNT, and entity damage/knockback still need separate tests. |
-| `creeper-explosion`, `ghast-fireball`, `other-explosion`, `wither-damage`, `enderdragon-block-damage` | Partial: explode events exist; prime and source-specific damage incomplete | Compare prime, entity damage, and block destruction for each source; TNT includes flame, redstone and chain ignition |
+| `creeper-explosion`, `ghast-fireball`, `other-explosion`, `enderdragon-block-damage` | Partial: explode events exist; prime and source-specific damage incomplete | Compare prime, entity damage, and block destruction for each source; TNT includes flame, redstone and chain ignition |
+| `wither-damage` | Verified: the Wither's post-hit block-clearing AI obeys DENY/ALLOW. | Spawn blast, Wither skulls, and entity damage need separate controls. |
 | `wind-charge-burst`, `breeze-charge-explosion` | Verified: native bursts skip protected lever activation and player knockback with DENY, including the client impulse; ALLOW restores both. | Burst sound/particles are not the enforcement target. Direct-hit damage and other affected entities need separate controls. |
-| `enderman-grief`, `ravager-grief` | Partial: entity block-change coverage | Observe enderman pickup and placement and ravager crop destruction |
+| `enderman-grief`, `ravager-grief` | Verified: native Enderman pickup and placement and Ravager crop destruction obey DENY/ALLOW. | Ravager leaf destruction is bridged but needs a separate gameplay control. |
 | `snowman-trails` | Verified: native golem `EntityBlockFormEvent` before write | Native golem AI placed a snow layer with ALLOW and left air with DENY |
 | `mob-spawning`, `deny-spawn` | Partial: Bukkit creature spawning exists; natural and pre-spawn paths not located | Natural spawn, egg, spawner and breeding; compare denied type to allowed type |
 | `pistons` | Verified: a loaded piston extended with ALLOW and did not extend with DENY. WorldGuard checks affected blocks and does not treat an empty extension as moving a protected block. | Sticky retraction and cross-boundary moves still need tests. |
@@ -41,9 +43,10 @@ Test on a disposable server: use a non-op with no `worldguard.region.bypass.<wor
 | `teleport`, `teleport-message`, `spawn` | Present: WorldGuard teleport command and respawn event paths | Use region teleport; respawn after death; compare member/nonmember defaults |
 | `entry`, `exit`, `exit-override`, `exit-via-teleport`, `entry-deny-message`, `exit-deny-message` | Present: movement and ordinary teleport; special ways of moving may differ | Walk and teleport in/out as nonmember; check overrides and denial text |
 | `enderpearl` | Verified: a native pearl landing fired `ENDER_PEARL` once and obeyed DENY/ALLOW. | The throw itself is not blocked; compare the player's final position. |
-| `chorus-fruit-teleport` | Partial: native teleport cause not located | Eat chorus fruit and compare final position |
+| `chorus-fruit-teleport` | Verified: native chorus fruit teleport uses the correct Bukkit cause and obeys DENY/ALLOW. | Compare final position, not item consumption. |
 | `greeting`, `farewell`, `greeting-title`, `farewell-title`, `notify-enter`, `notify-leave`, `game-mode` | Query: movement sessions, message/title/game mode APIs and notification permissions | Cross boundary in both directions; observe messages, titles, observer notifications and game mode |
-| `natural-health-regen`, `natural-hunger-drain` | Partial: hunger hook; regen cause is generic | Wait for vanilla saturation healing and exhaust hunger by sprinting |
+| `natural-health-regen` | Verified: native saturation healing emits `SATIATED` and obeys DENY/ALLOW. | Test other natural regeneration rate separately. |
+| `natural-hunger-drain` | Present: hunger hook not verified in gameplay. | Exhaust hunger by sprinting. |
 | `heal-delay`, `heal-amount`, `heal-min-health`, `heal-max-health`, `feed-delay`, `feed-amount`, `feed-min-hunger`, `feed-max-hunger` | Query: periodic session and health/food APIs | Take damage and lose hunger; compare delay, increment and caps; disable vanilla regeneration |
 
 Multiverse runtime world creation is separate. The installed Cardboard `CraftServer.createWorld(WorldCreator)` returns `null` on the new-world path. Do not treat successful registration alone as a fix: verify independent storage, save/restart, reload, and unload before releasing a bridge for that path.

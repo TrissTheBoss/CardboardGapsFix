@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.7
+
+- Bridge native farmland trample and drying, initial dripleaf tilt, coral block and plant fade, and grass/mycelium spread to Bukkit protection events.
+- Bridge fire spreading into air and lava ignition with distinct Bukkit ignition causes.
+- Verify WorldGuard DENY/ALLOW for seven reported block-mutating paths on the disposable server.
+
 ## 0.6.6
 
 - Fire cancellable entity mount and vehicle destruction events on native riding and attack paths.

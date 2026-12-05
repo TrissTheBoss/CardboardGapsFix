@@ -23,9 +23,9 @@ CGF targets this specific Cardboard build because it hooks implementation detail
 | World clock | `World.getTime()` reports relative time from the default world clock; elapsed game time and absolute clock time are unchanged. |
 | Rich chat | Preserves Spigot click and hover events, and bridges plugin-redispatched player chat to the native filtering and broadcast path. |
 | Fluid spread | Fires a cancellable Bukkit `BlockFromToEvent` for downward and sideways flow. WorldGuard's `water-flow` flag still requires `regions.high-frequency-flags: true`. |
-| Fire consumption and snow golem trails | Dispatches cancellable Bukkit events before native fire burns a block or a snow golem leaves a trail. |
+| Fire and snow golem trails | Dispatches cancellable Bukkit events before fire burns a block, spreads into air, or starts from lava, and before a snow golem leaves a trail. |
 | Lava hardening | Fires a cancellable `BlockFormEvent` when lava hardens in place into obsidian, cobblestone, or basalt. |
-| Natural block changes | Fires cancellable snow and ice fade events and honors Cardboard's existing leaf-decay cancellation before drops or removal. |
+| Natural block changes | Bridges snow, ice, coral and soil fade, grass and mycelium spread, farmland trampling, and dripleaf tilt. Honors Cardboard's existing leaf-decay cancellation before drops or removal. |
 | Ender pearl landings | Preserves the `ENDER_PEARL` cause on Cardboard's existing teleport event. This does not block throwing the item. |
 | Explosion knockback | Fires entity knockback events before applying an entity-caused blast's impulse to the server and client. |
 | Riding, vehicles and potions | Fires cancellable Bukkit mount and attack-driven vehicle destruction events, and honors splash potion cancellation and per-target intensity. |

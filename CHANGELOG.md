@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.3
+
+- Fire a cancellable `ExplosionPrimeEvent` before primed TNT detonates, honoring plugin changes to blast radius and fire.
+- Verify WorldGuard DENY/ALLOW for loaded piston extension and TNT block damage on the target stack.
+
 ## 0.6.2
 
 - Dispatch cancellable Bukkit events for native fire consumption and snow golem trails.

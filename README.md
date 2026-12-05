@@ -24,6 +24,7 @@ CGF targets this specific Cardboard build because it hooks implementation detail
 | Rich chat | Preserves Spigot click and hover events, and bridges plugin-redispatched player chat to the native filtering and broadcast path. |
 | Fluid spread | Fires a cancellable Bukkit `BlockFromToEvent` for downward and sideways flow. WorldGuard's `water-flow` flag still requires `regions.high-frequency-flags: true`. |
 | Fire consumption and snow golem trails | Dispatches cancellable Bukkit events before native fire burns a block or a snow golem leaves a trail. |
+| TNT detonation | Fires `ExplosionPrimeEvent` before primed TNT detonates, honoring cancellation, radius, and fire settings. |
 | Scheduler thread checks | `isGlobalTickThread()` distinguishes the native server thread from async scheduler jobs. |
 | Paper implementation bridges | Exposes the dedicated CraftServer return descriptor, aliases CraftBukkit map types to Cardboard's implementations in plugin bytecode, and forwards the legacy player command method through Cardboard's normal unsigned command path. |
 

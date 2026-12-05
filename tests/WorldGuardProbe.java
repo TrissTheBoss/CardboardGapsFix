@@ -57,6 +57,10 @@ final class WorldGuardProbe implements Listener {
         check(plugin, new BlockPos(8, 280, 8), State.DENY);
         check(plugin, new BlockPos(24, 280, 8), State.ALLOW);
         plugin.getLogger().info("PASS: WorldGuard fire-spread and snowman-trails DENY/ALLOW on native block changes");
+        mechanical(plugin, 40, State.DENY);
+        mechanical(plugin, 56, State.ALLOW);
+        plugin.getLogger().info("PASS: WorldGuard loaded piston extension and TNT block damage DENY/ALLOW");
+        checkPrimeCancellation(plugin);
     }
 
     private static void check(JavaPlugin plugin, BlockPos fire, State flagState) {
@@ -111,6 +115,72 @@ final class WorldGuardProbe implements Listener {
             rules.set(GameRules.MOB_GRIEFING, griefing, server);
             for (int i = 0; i < testBlocks.length; i++) level.setBlockAndUpdate(testBlocks[i], snapshots.get(i));
         }
+    }
+
+    private static void mechanical(JavaPlugin plugin, int x, State state) {
+        var level = ((CraftServer) plugin.getServer()).getServer().overworld();
+        var world = plugin.getServer().getWorlds().getFirst();
+        var regions = WorldGuard.getInstance().getPlatform().getRegionContainer().get(BukkitAdapter.adapt(world));
+        var region = new ProtectedCuboidRegion("cgf-mechanical-" + x, BlockVector3.at(x - 6, 273, 2),
+                BlockVector3.at(x + 6, 287, 22));
+        require(regions.getRegion(region.getId()) == null, "mechanical region already exists");
+        region.setFlag(Flags.PISTONS, state);
+        region.setFlag(Flags.TNT, state);
+        regions.addRegion(region);
+        var pos = new BlockPos(x, 280, 8);
+        var blast = new BlockPos(x, 280, 18);
+        var east = net.minecraft.core.Direction.EAST;
+        var affected = new BlockPos[]{pos, pos.west(), pos.east(), pos.east(2), blast.east()};
+        var snapshots = java.util.Arrays.stream(affected).map(level::getBlockState).toList();
+        var piston = Blocks.PISTON.defaultBlockState().setValue(net.minecraft.world.level.block.DirectionalBlock.FACING, east);
+        boolean denied = state == State.DENY;
+        try {
+            level.setBlockAndUpdate(pos, piston);
+            level.setBlockAndUpdate(pos.east(), Blocks.STONE.defaultBlockState());
+            level.setBlockAndUpdate(pos.west(), Blocks.REDSTONE_BLOCK.defaultBlockState());
+            boolean fired = piston.triggerEvent(level, pos, 0, east.get3DDataValue());
+            require(fired != denied && level.getBlockState(pos).getValue(
+                    net.minecraft.world.level.block.piston.PistonBaseBlock.EXTENDED) != denied,
+                    "loaded piston " + state + ": fired=" + fired);
+            level.setBlockAndUpdate(blast.east(), Blocks.GLASS.defaultBlockState());
+            var tnt = new net.minecraft.world.entity.item.PrimedTnt(level, x + 0.5, 280.5, 18.5, null);
+            tnt.setFuse(1);
+            tnt.tick();
+            require(level.getBlockState(blast.east()).is(Blocks.GLASS) == denied, "TNT block damage " + state);
+        } finally {
+            regions.removeRegion(region.getId());
+            for (int i = 0; i < affected.length; i++) level.setBlockAndUpdate(affected[i], snapshots.get(i));
+        }
+    }
+
+    private static void checkPrimeCancellation(JavaPlugin plugin) {
+        var level = ((CraftServer) plugin.getServer()).getServer().overworld();
+        var origin = new BlockPos(56, 280, 18);
+        var target = origin.east();
+        var snapshot = level.getBlockState(target);
+        var tnt = new net.minecraft.world.entity.item.PrimedTnt(level, 56.5, 280.5, 18.5, null);
+        var listener = new Listener() {
+            private int count;
+
+            @EventHandler
+            public void onPrime(org.bukkit.event.entity.ExplosionPrimeEvent event) {
+                if (!event.getEntity().getUniqueId().equals(tnt.getUUID())) return;
+                count++;
+                event.setCancelled(true);
+            }
+        };
+        plugin.getServer().getPluginManager().registerEvents(listener, plugin);
+        try {
+            level.setBlockAndUpdate(target, Blocks.GLASS.defaultBlockState());
+            tnt.setFuse(1);
+            tnt.tick();
+            require(listener.count == 1 && level.getBlockState(target).is(Blocks.GLASS),
+                    "TNT ExplosionPrimeEvent cancellation did not prevent block destruction");
+        } finally {
+            HandlerList.unregisterAll(listener);
+            level.setBlockAndUpdate(target, snapshot);
+        }
+        plugin.getLogger().info("PASS: cancelling native TNT ExplosionPrimeEvent prevents blast");
     }
 
     private static boolean at(org.bukkit.block.Block block, BlockPos pos) {

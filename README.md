@@ -23,12 +23,15 @@ CGF targets this specific Cardboard build because it hooks implementation detail
 | World clock | `World.getTime()` reports relative time from the default world clock; elapsed game time and absolute clock time are unchanged. |
 | Rich chat | Preserves Spigot click and hover events, and bridges plugin-redispatched player chat to the native filtering and broadcast path. |
 | Fluid spread | Fires a cancellable Bukkit `BlockFromToEvent` for downward and sideways flow. WorldGuard's `water-flow` flag still requires `regions.high-frequency-flags: true`. |
+| Fire consumption and snow golem trails | Dispatches cancellable Bukkit events before native fire burns a block or a snow golem leaves a trail. |
 | Scheduler thread checks | `isGlobalTickThread()` distinguishes the native server thread from async scheduler jobs. |
 | Paper implementation bridges | Exposes the dedicated CraftServer return descriptor, aliases CraftBukkit map types to Cardboard's implementations in plugin bytecode, and forwards the legacy player command method through Cardboard's normal unsigned command path. |
 
 ### Compatibility observations
 
 On the target stack, WorldEdit 7.4.6, WorldGuard 7.0.21, Multiverse-Portals 5.3.0, VotingPlugin development build 2493, and InteractiveChat 2026.1.3.0 enabled in a disposable server smoke test. This is not a guarantee of in-game compatibility. Cardboard's runtime `Server#createWorld` path is incomplete, so enabling Multiverse does not imply world creation or import works. QuickShop's database checks are not bypassed. Plugins that parse a legacy versioned CraftBukkit package name need a compatible build; CGF does not spoof the server package or version.
+
+See the [WorldGuard flag matrix](WORLDGUARD.md) for the audited WorldGuard 7.0.21 flags, their dependencies, and what still needs gameplay verification. For InteractiveChat's `%player_name%`, install PlaceholderAPI's Player expansion (`/papi ecloud download Player`, then `/papi reload`); CGF does not provide it.
 
 See the [changelog](CHANGELOG.md) for development history.
 
@@ -44,7 +47,7 @@ To roll back, stop the server, move the current JAR out of `mods/`, and rename t
 
 Start a matching Fabric/Cardboard server once and stop it so the build libraries are available. With JDK 25 on `PATH`, run `sh build.sh /path/to/server` (Git Bash on Windows). The path can be omitted for a sibling directory named `Test Server`. The script downloads compile-only JetBrains annotations on first use and writes the mod JAR to `build/`.
 
-Run `BUILD_PROBE=1 sh build.sh /path/to/server` to build the optional Bukkit probe in `build/cardboard-compat-probe.jar`. Install it in `plugins/` **only on a disposable server**: it changes blocks and temporarily changes world time. It checks adjacent head placement with both hands, cancelled placement, listener changes, multi-block rollback, spell particles, fireworks, the world clock, and global-vs-async thread identity. With Slimefun enabled and clear skies, it also checks basic solar output. Look for `PASS:` lines and remove the probe afterward.
+Run `BUILD_PROBE=1 sh build.sh /path/to/server` to build the optional Bukkit probe in `build/cardboard-compat-probe.jar`. Install it in `plugins/` **only on a disposable server**: it changes blocks and temporarily changes world time. It checks adjacent head placement with both hands, cancelled placement, listener changes, multi-block rollback, spell particles, fireworks, the world clock, and global-vs-async thread identity. With Slimefun enabled and clear skies, it also checks basic solar output. The probe build uses the WorldEdit and WorldGuard plugin JARs in the build server's `plugins/` directory. When WorldGuard is enabled on the disposable server, the probe checks fire consumption and snow golem trails with DENY and ALLOW regions. Disable competing fire spread protection on that disposable server before running. Look for `PASS:` lines and remove the probe afterward.
 
 For in-game validation, reproduce the issue with the exact plugin and item. Check that the existing support and new placement both remain, item count drops by one on success, and denied placement consumes nothing. When reporting an issue, include exact Minecraft, Cardboard, CGF, and plugin versions, reproduction steps, and the relevant log excerpt.
 

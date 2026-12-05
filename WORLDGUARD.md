@@ -1,0 +1,40 @@
+# WorldGuard 7.0.21 coverage
+
+Inventory source: `javap -c -p -classpath worldguard-bukkit-7.0.21.jar com.sk89q.worldguard.protection.flags.Flags`. This covers the built-in registration names, not custom flags from other plugins. A producer listed as **present** was found by static inspection, not verified in gameplay. **Partial** means at least one path is missing or not located. **Verified** means the disposable-server regression probe checked event cancellation and final world state with both WorldGuard DENY and ALLOW. **Query** means there is no dedicated Bukkit event for the flag.
+
+Test on a disposable server: use a non-op with no `worldguard.region.bypass.<world>` and no conflicting plugin restrictions. Use an isolated region, check priorities and inheritance, and use `-g all` for deny/allow comparisons before testing default groups. Enable `regions.high-frequency-flags` for the relevant flags. Compare the same native action with DENY and ALLOW, recording final block/entity/player state, not just emitted events. For flows, put the source inside the region. Use separate controls for projectile, redstone, and direct player actions.
+
+| Built-in flags | Dependency and status | Native check |
+|---|---|---|
+| `passthrough`, `nonplayer-protection-domains`, `build`, `deny-message` | Query: region membership, associables and prevention delegation | Compare outsider/member block and piston actions; check denial text |
+| `block-break`, `block-place` | Present: break, place and multi-place events | Mine a block; place ordinary, multipart and attached blocks; compare rollback and inventory |
+| `use`, `interact`, `chest-access`, `use-anvil`, `use-dripleaf`, `item-frame-rotation`, `ride`, `vehicle-place` | Present ordinary interactions; partial coverage of special actions | Operate buttons, doors, chests and anvils, step on dripleaf, rotate a frame, mount and place boat/cart |
+| `sleep`, `respawn-anchors`, `lighter`, `block-trampling` | Partial: bed enter missing; anchor and lighter use interaction; verify physical/trampling paths | Enter a bed at night; charge and use an anchor separately in Overworld/Nether; light a block; jump on farmland |
+| `vehicle-destroy`, `entity-painting-destroy`, `entity-item-frame-destroy` | Partial: vehicle and hanging damage/break producers not located | Break vehicles and hung entities by melee, projectile, explosion and support loss |
+| `damage-animals`, `pvp`, `mob-damage`, `invincible`, `fall-damage`, `firework-damage` | Partial: damage listener exists but damage cause/source mapping incomplete | Test melee, projectile, firework, fall and environmental damage separately; compare health |
+| `potion-splash` | Partial: splash, lingering and cloud apply producers not located | Throw splash and lingering potions and compare affected entities |
+| `item-pickup`, `item-drop`, `exp-drops` | Partial: item hooks present; mining XP producer not located | Drop and pick up items; mine XP ore, kill mobs, and throw XP bottle separately |
+| `tnt`, `creeper-explosion`, `ghast-fireball`, `other-explosion`, `breeze-charge-explosion`, `wither-damage`, `enderdragon-block-damage` | Partial: explode events exist; prime and source-specific damage incomplete | Compare prime, entity damage, and block destruction for each source; TNT includes flame, redstone and chain ignition |
+| `wind-charge-burst` | Partial: attack-knockback event producer not located | Compare player wind charge and breeze projectile knockback |
+| `enderman-grief`, `ravager-grief` | Partial: entity block-change coverage | Observe enderman pickup and placement and ravager crop destruction |
+| `snowman-trails` | Verified: native golem `EntityBlockFormEvent` before write | Native golem AI placed a snow layer with ALLOW and left air with DENY |
+| `mob-spawning`, `deny-spawn` | Partial: Bukkit creature spawning exists; natural and pre-spawn paths not located | Natural spawn, egg, spawner and breeding; compare denied type to allowed type |
+| `pistons` | Present: extend/retract; affected blocks not verified | Extend and retract sticky piston with blocks across boundary |
+| `fire-spread`, `lava-fire` | Partial: native adjacent-block consumption verified; spread ignition and lava ignition are separate and unverified | Native fire ticks consumed fuel with ALLOW and preserved it with DENY. Test spread to empty blocks and lava ignition separately. EssentialsXProtect's global `protect.prevent.fire-spread` must not block the ALLOW control. |
+| `lightning` | Partial: API lightning differs from native weather | Verify natural storm strike, not just `/summon` or a plugin strike |
+| `snow-fall`, `ice-form`, `frosted-ice-form` | Partial: block form paths | Test snowfall, freezing water, and walking with Frost Walker |
+| `snow-melt`, `ice-melt`, `frosted-ice-melt`, `soil-dry`, `coral-fade`, `copper-fade` | Partial: native fade paths | Induce each melt, dry farmland, remove water from coral, and let copper age |
+| `mushroom-growth`, `grass-growth`, `mycelium-spread`, `vine-growth`, `rock-growth`, `sculk-growth`, `crop-growth` | Partial: block spread/grow, structure grow and fertilize paths | Trigger each natural change and test bone meal separately; rock includes pointed dripstone |
+| `leaf-decay` | Present: leaf decay cancellation producer | Remove logs and check unsupported leaves after random ticks |
+| `water-flow`, `lava-flow` | Present: sideways and downward events; water confirmed in user gameplay, lava not yet verified | Place each source and compare horizontal and vertical target fluid |
+| `moisture-change`, `lava-harden` | Partial: moisture and native lava conversion producers not located | Hydrate farmland; form cobblestone, stone and obsidian with fluid contact |
+| `weather-lock`, `time-lock` | Query: player session and per-client weather/time APIs | Compare client display inside/outside while server clock and weather remain unchanged |
+| `send-chat`, `receive-chat`, `blocked-cmds`, `allowed-cmds` | Present: legacy asynchronous chat and command preprocessing; plugin redispatch not verified | Use two clients inside/outside; test plain chat and InteractiveChat independently; run allowed and denied commands |
+| `teleport`, `teleport-message`, `spawn` | Present: WorldGuard teleport command and respawn event paths | Use region teleport; respawn after death; compare member/nonmember defaults |
+| `entry`, `exit`, `exit-override`, `exit-via-teleport`, `entry-deny-message`, `exit-deny-message` | Present: movement and ordinary teleport; special ways of moving may differ | Walk and teleport in/out as nonmember; check overrides and denial text |
+| `enderpearl`, `chorus-fruit-teleport` | Partial: native teleport causes not located | Throw pearl and eat chorus fruit; compare final position |
+| `greeting`, `farewell`, `greeting-title`, `farewell-title`, `notify-enter`, `notify-leave`, `game-mode` | Query: movement sessions, message/title/game mode APIs and notification permissions | Cross boundary in both directions; observe messages, titles, observer notifications and game mode |
+| `natural-health-regen`, `natural-hunger-drain` | Partial: hunger hook; regen cause is generic | Wait for vanilla saturation healing and exhaust hunger by sprinting |
+| `heal-delay`, `heal-amount`, `heal-min-health`, `heal-max-health`, `feed-delay`, `feed-amount`, `feed-min-hunger`, `feed-max-hunger` | Query: periodic session and health/food APIs | Take damage and lose hunger; compare delay, increment and caps; disable vanilla regeneration |
+
+Multiverse runtime world creation is separate. The installed Cardboard `CraftServer.createWorld(WorldCreator)` returns `null` on the new-world path. Do not treat successful registration alone as a fix: verify independent storage, save/restart, reload, and unload before releasing a bridge for that path.

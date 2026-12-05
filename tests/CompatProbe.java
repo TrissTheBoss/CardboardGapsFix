@@ -55,6 +55,9 @@ public final class CompatProbe extends JavaPlugin {
         checkWorldTime(world);
         PlacementProbe.run(this);
         FluidProbe.run(this);
+                if (getServer().getPluginManager().isPluginEnabled("WorldGuard")) {
+                    WorldGuardProbe.run(this);
+                }
     }
 
     private void checkWorldTime(World world) {

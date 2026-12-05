@@ -48,11 +48,11 @@ classpath="$classpath$sep$annotations"
 classes=$(mktemp -d build/classes.XXXXXX)
 trap 'rm -rf "$classes"' EXIT
 javac --release 25 -proc:none -cp "$classpath" -d "$classes" src/main/java/*.java
-jar --create --file build/cardboard-compat-patches-0.6.1.jar \
+jar --create --file build/cardboard-compat-patches-0.6.2.jar \
     -C "$classes" . -C src/main/resources .
 
 if [ "${BUILD_PROBE:-0}" = 1 ]; then
     mkdir "$classes/probe"
-    javac --release 25 -proc:none -cp "$server/lib/paper-api-26.3.build.249-stable.jar$sep$classpath" -d "$classes/probe" tests/*.java
+    javac --release 25 -proc:none -cp "$server/lib/paper-api-26.3.build.249-stable.jar$sep$classpath$sep$server/plugins/*" -d "$classes/probe" tests/*.java
     jar --create --file build/cardboard-compat-probe.jar -C "$classes/probe" . -C tests plugin.yml
 fi

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.2
+
+- Dispatch cancellable Bukkit events for native fire consumption and snow golem trails.
+- Verify WorldGuard DENY/ALLOW controls for both native paths and document the full WorldGuard 7.0.21 flag inventory.
+
 ## 0.6.1
 
 - Preserve Spigot chat click and hover data without changing action-bar routing.

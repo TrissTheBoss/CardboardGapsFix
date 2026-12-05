@@ -48,7 +48,7 @@ classpath="$classpath$sep$annotations"
 classes=$(mktemp -d build/classes.XXXXXX)
 trap 'rm -rf "$classes"' EXIT
 javac --release 25 -proc:none -cp "$classpath" -d "$classes" src/main/java/*.java
-jar --create --file build/cardboard-compat-patches-0.6.4.jar \
+jar --create --file build/cardboard-compat-patches-0.6.5.jar \
     -C "$classes" . -C src/main/resources .
 
 if [ "${BUILD_PROBE:-0}" = 1 ]; then

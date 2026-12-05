@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.5
+
+- Preserve the `ENDER_PEARL` cause on Cardboard's existing player teleport event.
+- Emit cancellable snow and ice fade events, retry denied frosted-ice melts, and honor leaf-decay cancellation before drops and removal.
+- Dispatch explosion knockback events for entity-caused blasts and apply the resulting impulse to both server physics and the player packet.
+- Verify WorldGuard DENY/ALLOW for pearl landings, snow and ice melt, leaf decay, and player/Breeze wind charge block triggers and knockback.
+
 ## 0.6.4
 
 - Emit cancellable block formation events for in-place lava hardening into obsidian, cobblestone, and basalt.

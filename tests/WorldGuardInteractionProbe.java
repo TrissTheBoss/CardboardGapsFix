@@ -37,6 +37,17 @@ final class WorldGuardInteractionProbe implements Listener {
     private final UUID actor;
     private PlayerInteractEvent interaction;
     private int calls;
+    private int pearlTeleports;
+    private boolean pearlCancelled;
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onTeleport(org.bukkit.event.player.PlayerTeleportEvent event) {
+        if (event.getPlayer().getUniqueId().equals(actor)
+                && event.getCause() == org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.ENDER_PEARL) {
+            pearlTeleports++;
+            pearlCancelled = event.isCancelled();
+        }
+    }
 
     private WorldGuardInteractionProbe(UUID actor) {
         this.actor = actor;
@@ -52,7 +63,7 @@ final class WorldGuardInteractionProbe implements Listener {
     static void run(JavaPlugin plugin) {
         check(plugin, 72, State.DENY);
         check(plugin, 88, State.ALLOW);
-        plugin.getLogger().info("PASS: WorldGuard non-op flint-and-steel TNT and charged anchor DENY/ALLOW");
+        plugin.getLogger().info("PASS: WorldGuard non-op flint-and-steel TNT and charged anchor and pearl landing DENY/ALLOW");
     }
 
     private static void check(JavaPlugin plugin, int x, State state) {
@@ -68,6 +79,7 @@ final class WorldGuardInteractionProbe implements Listener {
         region.setFlag(Flags.LIGHTER, State.ALLOW);
         region.setFlag(Flags.TNT, state);
         region.setFlag(Flags.RESPAWN_ANCHORS, state);
+        region.setFlag(Flags.ENDERPEARL, state);
         var profile = new GameProfile(UUID.randomUUID(), "CGFInteract");
         region.getMembers().addPlayer(profile.id());
         var feedback = new java.util.ArrayList<String>();
@@ -80,6 +92,9 @@ final class WorldGuardInteractionProbe implements Listener {
                                 feedback.add(chat.content().getString());
                             }
                         }
+
+            @Override
+            public boolean isAcceptingMessages() { return true; }
         };
         var bukkit = (org.bukkit.entity.Player) ((EntityBridge) player).getBukkitEntity();
         require(!bukkit.isOp() && !bukkit.hasPermission("worldguard.region.bypass." + world.getName()),
@@ -104,6 +119,23 @@ final class WorldGuardInteractionProbe implements Listener {
             use(player, anchor, ItemStack.EMPTY);
             require(probe.calls == 1 && level.getBlockState(anchor).is(Blocks.RESPAWN_ANCHOR) == denied,
                     "respawn anchor " + state + ": " + probe.describe());
+            var landing = new Vec3(x + 0.5, 280, 13.5);
+            player.setPos(x + 0.5, 280, 11.5);
+            class TestPearl extends net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl {
+                TestPearl() {
+                    super(player.level(), player, new ItemStack(Items.ENDER_PEARL));
+                }
+
+                void land() {
+                    snapTo(landing, 0, 0);
+                    onHit(new BlockHitResult(landing, Direction.UP, BlockPos.containing(landing).below(), false));
+                }
+            }
+            new TestPearl().land();
+            require(probe.pearlTeleports == 1 && probe.pearlCancelled == denied
+                    && (player.getZ() == landing.z) != denied,
+                    "pearl " + state + ": events=" + probe.pearlTeleports + ", cancelled=" + probe.pearlCancelled
+                            + ", player=" + player.position());
         } finally {
             HandlerList.unregisterAll(probe);
             regions.removeRegion(region.getId());

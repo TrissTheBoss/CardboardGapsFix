@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.4
+
+- Emit cancellable block formation events for in-place lava hardening into obsidian, cobblestone, and basalt.
+- Verify WorldGuard DENY/ALLOW for all three products, main-hand flint-and-steel TNT ignition, and charged Overworld anchor activation without operator bypass.
+
 ## 0.6.3
 
 - Fire a cancellable `ExplosionPrimeEvent` before primed TNT detonates, honoring plugin changes to blast radius and fire.

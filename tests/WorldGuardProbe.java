@@ -61,6 +61,10 @@ final class WorldGuardProbe implements Listener {
         mechanical(plugin, 56, State.ALLOW);
         plugin.getLogger().info("PASS: WorldGuard loaded piston extension and TNT block damage DENY/ALLOW");
         checkPrimeCancellation(plugin);
+        WorldGuardInteractionProbe.run(plugin);
+        hardening(plugin, 104, State.DENY);
+        hardening(plugin, 120, State.ALLOW);
+        plugin.getLogger().info("PASS: WorldGuard lava-harden DENY/ALLOW for obsidian, cobblestone and basalt");
     }
 
     private static void check(JavaPlugin plugin, BlockPos fire, State flagState) {
@@ -181,6 +185,38 @@ final class WorldGuardProbe implements Listener {
             level.setBlockAndUpdate(target, snapshot);
         }
         plugin.getLogger().info("PASS: cancelling native TNT ExplosionPrimeEvent prevents blast");
+    }
+
+    private static void hardening(JavaPlugin plugin, int x, State state) {
+        var level = ((CraftServer) plugin.getServer()).getServer().overworld();
+        var world = plugin.getServer().getWorlds().getFirst();
+        var regions = WorldGuard.getInstance().getPlatform().getRegionContainer().get(BukkitAdapter.adapt(world));
+        var region = new ProtectedCuboidRegion("cgf-hardening-" + x, BlockVector3.at(x - 2, 278, 6),
+                BlockVector3.at(x + 2, 282, 10));
+        require(regions.getRegion(region.getId()) == null, "lava region already exists");
+        region.setFlag(Flags.LAVA_HARDEN, state);
+        var pos = new BlockPos(x, 280, 8);
+        var affected = new BlockPos[]{pos, pos.below(), pos.east()};
+        var snapshots = java.util.Arrays.stream(affected).map(level::getBlockState).toList();
+        regions.addRegion(region);
+        try {
+            for (var product : new net.minecraft.world.level.block.Block[]{Blocks.OBSIDIAN, Blocks.COBBLESTONE, Blocks.BASALT}) {
+                level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+                boolean basalt = product == Blocks.BASALT;
+                level.setBlockAndUpdate(pos.below(), (basalt ? Blocks.SOUL_SOIL : Blocks.STONE).defaultBlockState());
+                level.setBlockAndUpdate(pos.east(), (basalt ? Blocks.BLUE_ICE : Blocks.WATER).defaultBlockState());
+                var lava = Blocks.LAVA.defaultBlockState();
+                if (product == Blocks.COBBLESTONE) {
+                    lava = lava.setValue(net.minecraft.world.level.block.LiquidBlock.LEVEL, 1);
+                }
+                level.setBlockAndUpdate(pos, lava);
+                require(level.getBlockState(pos).is(state == State.DENY ? Blocks.LAVA : product),
+                        "lava hardening " + state + " to " + product + ": " + level.getBlockState(pos));
+            }
+        } finally {
+            regions.removeRegion(region.getId());
+            for (int i = 0; i < affected.length; i++) level.setBlockAndUpdate(affected[i], snapshots.get(i));
+        }
     }
 
     private static boolean at(org.bukkit.block.Block block, BlockPos pos) {

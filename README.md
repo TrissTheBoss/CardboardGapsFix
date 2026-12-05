@@ -7,7 +7,7 @@ This is a set of targeted compatibility fixes, not a replacement for Cardboard o
 ## Build and install
 
 1. With JDK 25 on `PATH`, run `sh build.sh` from this folder (Git Bash on Windows). The script uses an already-initialized Fabric server as its compile classpath. Start a matching Minecraft 26.3 server with Fabric Loader 0.20.1 or later, compatible Fabric API, and Cardboard 26.3.0 once to populate the libraries, then stop it. Run `sh build.sh /path/to/server` or omit the path if it is in a sibling folder named `Test Server`. Server files are not included in this repository.
-2. Stop a **copy** of your test server, remove any older `cardboard-compat-patches-*.jar` from `mods/`, and put `build/cardboard-compat-patches-0.5.5.jar` there alongside Cardboard and Fabric API. Start the server normally. Do not put the mod JAR in `plugins/`. The build downloads JetBrains annotations from Maven Central on first use (compile-only; not bundled).
+2. Stop a **copy** of your test server, remove any older `cardboard-compat-patches-*.jar` from `mods/`, and put `build/cardboard-compat-patches-0.5.6.jar` there alongside Cardboard and Fabric API. Start the server normally. Do not put the mod JAR in `plugins/`. The build downloads JetBrains annotations from Maven Central on first use (compile-only; not bundled).
 3. To roll back, stop the server and remove the patch JAR. Revalidate before changing Cardboard or Minecraft versions; the mod pins both because it hooks implementation details.
 
 ## Updates

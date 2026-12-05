@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "cardboard_compat_patches",
-  "version": "0.5.5",
+  "version": "0.5.6",
   "name": "CardboardGapsFix",
   "description": "Targeted Bukkit compatibility fixes for Cardboard on Fabric.",
   "environment": "server",

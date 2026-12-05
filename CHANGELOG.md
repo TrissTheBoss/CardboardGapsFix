@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.6
+
+- Version-only test release for verifying updates from 0.5.5.
+
 ## 0.5.5
 
 - Use `cgf` for update permission and continue accepting older `cgf.admin` grants.

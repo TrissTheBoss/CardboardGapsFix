@@ -22,6 +22,11 @@ public final class CompatProbe extends JavaPlugin {
         } catch (ClassNotFoundException e) {
             throw new IllegalStateException("Missing placement event factory", e);
         }
+        check(getServer().isGlobalTickThread(), "Server thread must own the global tick");
+        getServer().getScheduler().runTaskLaterAsynchronously(this, () -> {
+            check(!getServer().isGlobalTickThread(), "An asynchronous worker must not own the global tick");
+            getLogger().info("PASS: global tick thread and async worker are distinguished");
+        }, 1);
         checkSpell(Particle.EFFECT, ParticleTypes.EFFECT);
         checkSpell(Particle.INSTANT_EFFECT, ParticleTypes.INSTANT_EFFECT);
         var world = getServer().getWorlds().getFirst();

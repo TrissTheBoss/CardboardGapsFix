@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0
+
+- Return the correct native thread identity from `isGlobalTickThread()` instead of classifying scheduler workers as global tick threads.
+- Bridge Paper's dedicated CraftServer return descriptor, map rendering class names, and player command method without modifying plugin JARs.
+- Smoke-test WorldEdit, WorldGuard, Multiverse-Portals, VotingPlugin, and InteractiveChat with the new bridges.
+
 ## 0.5.9
 
 - Dispatch one Bukkit event per native block-item placement, including a multi-block event when needed. Use the actual clicked block and placement hand, and restore pre-placement snapshots on denial before consuming the item.

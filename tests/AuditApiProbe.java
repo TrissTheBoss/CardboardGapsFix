@@ -29,6 +29,24 @@ final class AuditApiProbe {
         var server = ((CraftServer) plugin.getServer()).getServer();
         var level = server.overworld();
         var world = plugin.getServer().getWorlds().getFirst();
+        var dimensionResults = new java.util.ArrayList<String>();
+        for (var candidate : plugin.getServer().getWorlds()) {
+            var attributes = ((org.bukkit.craftbukkit.CraftWorld) candidate).getHandle().environmentAttributes();
+            boolean natural = candidate.isNatural();
+            boolean expected = attributes.getDimensionValue(net.minecraft.world.attribute.EnvironmentAttributes.CREAKING_ACTIVE)
+                    && attributes.getDimensionValue(net.minecraft.world.attribute.EnvironmentAttributes.EYEBLOSSOM_OPEN).toBoolean(true)
+                    && attributes.getDimensionValue(net.minecraft.world.attribute.EnvironmentAttributes.NETHER_PORTAL_SPAWNS_PIGLINS);
+            require(natural == expected, "incorrect dimension-attribute result for " + candidate.getName());
+            dimensionResults.add(candidate.getName() + "=" + natural);
+        }
+        require(!dimensionResults.isEmpty(), "no dimension available for isNatural probe");
+        plugin.getLogger().info("PASS: World.isNatural reads dimension attributes: " + dimensionResults);
+        String marker = System.getProperty("cgf.probe.spigot-marker");
+        if (marker != null) {
+            require(marker.equals(plugin.getServer().spigot().getConfig().getString("cgf-audit-marker")),
+                    "Spigot did not load the settings file selected at startup");
+            plugin.getLogger().info("PASS: Spigot settings path selected at startup");
+        }
         var profile = new GameProfile(UUID.randomUUID(), "CGFApi");
         var player = new ServerPlayer(server, level, profile, ClientInformation.createDefault());
         var bukkit = (CraftPlayer) ((org.cardboardpowered.bridge.server.level.ServerPlayerBridge) player).getBukkitEntity();

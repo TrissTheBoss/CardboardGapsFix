@@ -20,6 +20,7 @@ for jar in "$server/mods/Cardboard-26.3.0.jar" \
     "$server"/libraries/com/mojang/authlib/*/*.jar \
     "$server"/libraries/io/netty/netty-*/*/*.jar \
     "$server"/libraries/com/mojang/brigadier/*/*.jar \
+    "$server"/libraries/net/sf/jopt-simple/jopt-simple/*/*.jar \
     "$server"/libraries/org/ow2/asm/asm/*/*.jar \
     "$server"/libraries/org/ow2/asm/asm-commons/*/*.jar \
     "$server"/libraries/net/fabricmc/sponge-mixin/*/*.jar \
@@ -48,7 +49,7 @@ classpath="$classpath$sep$annotations"
 classes=$(mktemp -d build/classes.XXXXXX)
 trap 'rm -rf "$classes"' EXIT
 javac --release 25 -proc:none -cp "$classpath" -d "$classes" src/main/java/*.java
-jar --create --file build/cardboard-compat-patches-0.6.9.jar \
+jar --create --file build/cardboard-compat-patches-0.6.10.jar \
     -C "$classes" . -C src/main/resources .
 
 if [ "${BUILD_PROBE:-0}" = 1 ]; then

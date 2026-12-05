@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.10
+
+- Implement the deprecated `World.isNatural()` using Paper 26.3's dimension-attribute predicate.
+- Honor the dedicated-server `--spigot-settings` and `-S` options when loading Cardboard's Spigot configuration.
+- Verify both option names load the selected configuration without changing the default file.
+
 ## 0.6.9
 
 - Route `LivingEntity#damage(double, DamageSource)` through native damage handling.

@@ -31,6 +31,8 @@ CGF targets this specific Cardboard build because it hooks implementation detail
 | Riding, vehicles and potions | Fires cancellable Bukkit mount and attack-driven vehicle destruction events, and honors splash potion cancellation and per-target intensity. |
 | TNT detonation | Fires `ExplosionPrimeEvent` before primed TNT detonates, honoring cancellation, radius, and fire settings. |
 | Scheduler thread checks | `isGlobalTickThread()` and region-ownership checks distinguish the native server thread from async scheduler jobs on Cardboard's single-threaded region fallback. |
+| World dimension query | Implements the deprecated `World.isNatural()` using Paper 26.3's dimension-attribute predicate. |
+| Spigot settings path | Honors dedicated-server `--spigot-settings <file>` / `-S <file>` instead of always reading `spigot.yml`. |
 | Typed damage and sent chunks | Applies Bukkit `DamageSource` damage through the native path and exposes the player's native tracked chunks, excluding pending sends. |
 | Paper implementation bridges | Exposes the dedicated CraftServer return descriptor, aliases CraftBukkit map types to Cardboard's implementations in plugin bytecode, and forwards the legacy player command method through Cardboard's normal unsigned command path. |
 

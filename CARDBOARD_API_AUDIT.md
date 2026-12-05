@@ -78,6 +78,13 @@ These are changes to CGF, not to the pinned Cardboard release audited above. The
 
 The other open entries above remain open; in particular this release does not implement runtime world creation, true async chunk loading/teleport, or chunk regeneration.
 
+## Follow-up: CGF 0.6.10
+
+| Previously open item | CGF change and exact test scope |
+|---|---|
+| `World#isNatural` throws | [`WorldNaturalMixin`](src/main/java/WorldNaturalMixin.java) follows the [Paper 26.3 source predicate](https://github.com/PaperMC/Paper/blob/d03ab77e914d61aa060b81646b40ac4221391ba9/paper-server/src/main/java/org/bukkit/craftbukkit/CraftWorld.java#L1429-L1433) for the deprecated API: dimension-level `CREAKING_ACTIVE`, `EYEBLOSSOM_OPEN`, and `NETHER_PORTAL_SPAWNS_PIGLINS`, not the dimension name. The disposable probe confirmed the API returned the native-attribute result without throwing in all three initialized dimensions (all `false` in that fixture). No live reference Paper comparison or custom positive fixture was run. |
+| Spigot settings filename ignored | [`SpigotSettingsMixins`](src/main/java/SpigotSettingsMixins.java) registers `--spigot-settings`/`-S` on the native dedicated-server parser and routes Cardboard's default `SpigotConfig.init` call to the chosen file. Both command-line spellings loaded a distinct marker visible through `Server.spigot().getConfig()` and left the default file byte-for-byte unchanged. Full disposable regressions passed in both runs (`build/perf-smoke/audit-startup-0.6.10-long.log` and `audit-startup-0.6.10-short.log`). Integrated-server selection and live reload were not independently tested. |
+
 ## Reproduce the audit
 
 1. Check out the exact Cardboard commit above. Compare the installed asset SHA-256 with the GitHub release digest; use `javap -c -p -classpath Cardboard-26.3.0.jar <class>` to verify a disputed artifact method rather than relying on an adjacent branch.

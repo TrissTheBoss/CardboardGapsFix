@@ -21,12 +21,14 @@ CGF targets this specific Cardboard build because it hooks implementation detail
 | Spell particles | Converts Bukkit `Particle.Spell` for `EFFECT` and `INSTANT_EFFECT` to native particle options. |
 | Fireworks | Returns mutable metadata for Bukkit-spawned rockets and retains edits when the original backing item was empty. |
 | World clock | `World.getTime()` reports relative time from the default world clock; elapsed game time and absolute clock time are unchanged. |
+| Rich chat | Preserves Spigot click and hover events, and bridges plugin-redispatched player chat to the native filtering and broadcast path. |
+| Fluid spread | Fires a cancellable Bukkit `BlockFromToEvent` for downward and sideways flow. WorldGuard's `water-flow` flag still requires `regions.high-frequency-flags: true`. |
 | Scheduler thread checks | `isGlobalTickThread()` distinguishes the native server thread from async scheduler jobs. |
 | Paper implementation bridges | Exposes the dedicated CraftServer return descriptor, aliases CraftBukkit map types to Cardboard's implementations in plugin bytecode, and forwards the legacy player command method through Cardboard's normal unsigned command path. |
 
 ### Compatibility observations
 
-On the target stack, WorldEdit 7.4.6, WorldGuard 7.0.21, Multiverse-Portals 5.3.0, VotingPlugin development build 2493, and InteractiveChat 2026.1.3.0 enabled in a disposable server smoke test. This is not a guarantee of in-game compatibility. QuickShop's database checks are not bypassed. Plugins that parse a legacy versioned CraftBukkit package name need a compatible build; CGF does not spoof the server package or version.
+On the target stack, WorldEdit 7.4.6, WorldGuard 7.0.21, Multiverse-Portals 5.3.0, VotingPlugin development build 2493, and InteractiveChat 2026.1.3.0 enabled in a disposable server smoke test. This is not a guarantee of in-game compatibility. Cardboard's runtime `Server#createWorld` path is incomplete, so enabling Multiverse does not imply world creation or import works. QuickShop's database checks are not bypassed. Plugins that parse a legacy versioned CraftBukkit package name need a compatible build; CGF does not spoof the server package or version.
 
 See the [changelog](CHANGELOG.md) for development history.
 

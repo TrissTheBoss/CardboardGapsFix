@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.1
+
+- Preserve Spigot chat click and hover data without changing action-bar routing.
+- Bridge plugin-redispatched player chat to native validation, decoration, filtering, and broadcast.
+- Dispatch cancellable Bukkit fluid-flow events for downward and sideways spread.
+
 ## 0.6.0
 
 - Return the correct native thread identity from `isGlobalTickThread()` instead of classifying scheduler workers as global tick threads.

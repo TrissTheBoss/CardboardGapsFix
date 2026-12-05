@@ -61,8 +61,15 @@ final class PlacementProbe implements Listener {
         listenerBlock = plugin.getServer().getWorlds().getFirst().getBlockAt(3, 280, 0);
         var profile = new GameProfile(UUID.randomUUID(), "CGFProbe");
         var player = new ServerPlayer(server, level, profile, ClientInformation.createDefault());
+        var packets = new ArrayList<net.minecraft.network.protocol.game.ClientboundSystemChatPacket>();
         player.connection = new ServerGamePacketListenerImpl(server, new Connection(PacketFlow.SERVERBOUND),
-                player, CommonListenerCookie.createInitial(profile, false));
+                player, CommonListenerCookie.createInitial(profile, false)) {
+            @Override
+            public void send(net.minecraft.network.protocol.Packet<?> packet) {
+                if (packet instanceof net.minecraft.network.protocol.game.ClientboundSystemChatPacket chat) packets.add(chat);
+            }
+        };
+        checkRichChat(player, packets);
         player.setPos(0.5, 280, -2.5);
         player.setYRot(90);
         level.setBlockAndUpdate(clicked, Blocks.STONE.defaultBlockState());
@@ -126,6 +133,32 @@ final class PlacementProbe implements Listener {
             listenerBlock.setType(org.bukkit.Material.AIR, false);
         }
         plugin.getLogger().info("PASS: adjacent main/offhand placement, listener edits, and multi-block rollback");
+    }
+
+    @SuppressWarnings("deprecation")
+    private static void checkRichChat(ServerPlayer player,
+            ArrayList<net.minecraft.network.protocol.game.ClientboundSystemChatPacket> packets) {
+        var bukkit = (org.bukkit.entity.Player) ((org.cardboardpowered.bridge.server.level.ServerPlayerBridge)
+                (Object) player).getBukkitEntity();
+        var component = new net.md_5.bungee.api.chat.TextComponent("Flag action");
+        component.setClickEvent(new net.md_5.bungee.api.chat.ClickEvent(
+                net.md_5.bungee.api.chat.ClickEvent.Action.SUGGEST_COMMAND, "/rg flags"));
+        component.setHoverEvent(new net.md_5.bungee.api.chat.HoverEvent(
+                net.md_5.bungee.api.chat.HoverEvent.Action.SHOW_TEXT,
+                new net.md_5.bungee.api.chat.hover.content.Text("Hover hint")));
+        bukkit.spigot().sendMessage(component);
+        require(packets.size() == 1 && !packets.getFirst().overlay(), "Expected one system chat packet");
+        var json = org.bukkit.craftbukkit.util.CraftChatMessage.toJSON(packets.getFirst().content());
+        require(json.contains("suggest_command") && json.contains("Hover hint"), "Chat lost click or hover metadata: " + json);
+        bukkit.spigot().sendMessage(net.md_5.bungee.api.ChatMessageType.ACTION_BAR, component);
+        require(packets.getLast().overlay(), "Action-bar routing changed");
+        try {
+            ServerGamePacketListenerImpl.class.getMethod("chat", String.class,
+                    net.minecraft.network.chat.PlayerChatMessage.class, boolean.class);
+        } catch (NoSuchMethodException e) {
+            throw new IllegalStateException("Missing player chat redispatch bridge", e);
+        }
+        org.bukkit.Bukkit.getLogger().info("PASS: rich Spigot chat, action bar, and player chat linkage");
     }
 
     private static void require(boolean passed, String message) {

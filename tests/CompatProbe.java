@@ -54,6 +54,7 @@ public final class CompatProbe extends JavaPlugin {
         getLogger().info("PASS: spell particle conversion and firework metadata round-trip");
         checkWorldTime(world);
         PlacementProbe.run(this);
+        FluidProbe.run(this);
     }
 
     private void checkWorldTime(World world) {

@@ -4,6 +4,6 @@
   "package": "compat.cardboard.mixin",
   "compatibilityLevel": "JAVA_25",
   "priority": 900,
-  "mixins": ["BlockItemMixin", "BlockPlaceEventMixin", "PlacementSnapshotMixin", "SpellParticleMixin", "FireworkMixin", "FireworkMetaInvoker", "WorldTimeMixin", "CraftServerCompatMixin", "MapClassAliasesMixin", "PaperMapClassAliasesMixin", "PlayerCommandCompatMixin", "ItemUseCaptureMixin"],
+  "mixins": ["BlockItemMixin", "BlockPlaceEventMixin", "PlacementSnapshotMixin", "SpellParticleMixin", "FireworkMixin", "FireworkMetaInvoker", "WorldTimeMixin", "CraftServerCompatMixin", "MapClassAliasesMixin", "PaperMapClassAliasesMixin", "PlayerCommandCompatMixin", "PlayerChatCompatMixin", "RichChatMixin", "FluidSpreadMixin", "ItemUseCaptureMixin"],
   "injectors": {"defaultRequire": 1}
 }

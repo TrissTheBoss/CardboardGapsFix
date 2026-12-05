@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.6
+
+- Fire cancellable entity mount and vehicle destruction events on native riding and attack paths.
+- Bridge native splash potion application to Bukkit with per-target intensities.
+- Verify WorldGuard DENY/ALLOW for boat and minecart mounts and melee destruction, and a Slowness splash.
+
 ## 0.6.5
 
 - Preserve the `ENDER_PEARL` cause on Cardboard's existing player teleport event.

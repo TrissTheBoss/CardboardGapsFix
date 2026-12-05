@@ -28,6 +28,7 @@ CGF targets this specific Cardboard build because it hooks implementation detail
 | Natural block changes | Fires cancellable snow and ice fade events and honors Cardboard's existing leaf-decay cancellation before drops or removal. |
 | Ender pearl landings | Preserves the `ENDER_PEARL` cause on Cardboard's existing teleport event. This does not block throwing the item. |
 | Explosion knockback | Fires entity knockback events before applying an entity-caused blast's impulse to the server and client. |
+| Riding, vehicles and potions | Fires cancellable Bukkit mount and attack-driven vehicle destruction events, and honors splash potion cancellation and per-target intensity. |
 | TNT detonation | Fires `ExplosionPrimeEvent` before primed TNT detonates, honoring cancellation, radius, and fire settings. |
 | Scheduler thread checks | `isGlobalTickThread()` distinguishes the native server thread from async scheduler jobs. |
 | Paper implementation bridges | Exposes the dedicated CraftServer return descriptor, aliases CraftBukkit map types to Cardboard's implementations in plugin bytecode, and forwards the legacy player command method through Cardboard's normal unsigned command path. |

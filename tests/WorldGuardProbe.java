@@ -64,6 +64,7 @@ final class WorldGuardProbe implements Listener {
         WorldGuardInteractionProbe.run(plugin);
         WorldGuardNaturalProbe.run(plugin);
         WorldGuardWindProbe.run(plugin);
+        WorldGuardVehiclePotionProbe.run(plugin);
         hardening(plugin, 104, State.DENY);
         hardening(plugin, 120, State.ALLOW);
         plugin.getLogger().info("PASS: WorldGuard lava-harden DENY/ALLOW for obsidian, cobblestone and basalt");

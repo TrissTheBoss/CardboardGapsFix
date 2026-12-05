@@ -30,14 +30,15 @@ CGF targets this specific Cardboard build because it hooks implementation detail
 | Explosion knockback | Fires entity knockback events before applying an entity-caused blast's impulse to the server and client. |
 | Riding, vehicles and potions | Fires cancellable Bukkit mount and attack-driven vehicle destruction events, and honors splash potion cancellation and per-target intensity. |
 | TNT detonation | Fires `ExplosionPrimeEvent` before primed TNT detonates, honoring cancellation, radius, and fire settings. |
-| Scheduler thread checks | `isGlobalTickThread()` distinguishes the native server thread from async scheduler jobs. |
+| Scheduler thread checks | `isGlobalTickThread()` and region-ownership checks distinguish the native server thread from async scheduler jobs on Cardboard's single-threaded region fallback. |
+| Typed damage and sent chunks | Applies Bukkit `DamageSource` damage through the native path and exposes the player's native tracked chunks, excluding pending sends. |
 | Paper implementation bridges | Exposes the dedicated CraftServer return descriptor, aliases CraftBukkit map types to Cardboard's implementations in plugin bytecode, and forwards the legacy player command method through Cardboard's normal unsigned command path. |
 
 ### Compatibility observations
 
 On the target stack, WorldEdit 7.4.6, WorldGuard 7.0.21, Multiverse-Portals 5.3.0, VotingPlugin development build 2493, and InteractiveChat 2026.1.3.0 enabled in a disposable server smoke test. This is not a guarantee of in-game compatibility. Cardboard's runtime `Server#createWorld` path is incomplete, so enabling Multiverse does not imply world creation or import works. QuickShop's database checks are not bypassed. Plugins that parse a legacy versioned CraftBukkit package name need a compatible build; CGF does not spoof the server package or version.
 
-See the [WorldGuard flag matrix](WORLDGUARD.md) for the audited WorldGuard 7.0.21 flags, their dependencies, and what still needs gameplay verification. For InteractiveChat's `%player_name%`, install PlaceholderAPI's Player expansion (`/papi ecloud download Player`, then `/papi reload`); CGF does not provide it.
+See the [Cardboard API audit](CARDBOARD_API_AUDIT.md) for source-backed Bukkit, Spigot, and Paper coverage and gaps. See the [WorldGuard flag matrix](WORLDGUARD.md) for the audited WorldGuard 7.0.21 flags, their dependencies, and what still needs gameplay verification. For InteractiveChat's `%player_name%`, install PlaceholderAPI's Player expansion (`/papi ecloud download Player`, then `/papi reload`); CGF does not provide it.
 
 See the [changelog](CHANGELOG.md) for development history.
 

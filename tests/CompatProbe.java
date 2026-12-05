@@ -55,7 +55,7 @@ public final class CompatProbe extends JavaPlugin {
         checkWorldTime(world);
         PlacementProbe.run(this);
         FluidProbe.run(this);
-
+        AuditApiProbe.run(this);
     }
 
     private void checkWorldTime(World world) {

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.9
+
+- Route `LivingEntity#damage(double, DamageSource)` through native damage handling.
+- Return real native tick-thread ownership from all eight Cardboard region ownership overloads.
+- Expose Paper sent-chunk queries from native tracking state without forcing chunk loads.
+- Add plugin-independent regression checks for all three API gaps.
+
 ## 0.6.8
 
 - Preserve native fall-damage and food-regeneration causes on Cardboard's existing Bukkit events.
